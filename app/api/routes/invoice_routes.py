@@ -1,8 +1,9 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, UploadFile, File
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 
 from app.database.connection import get_db
+from app.utils.file_handler import save_invoice_file
 
 router = APIRouter()
 
@@ -16,7 +17,7 @@ def test_invoice_route():
 def database_test(db : Session = Depends(get_db)):
     try:
         db.execute(text("SELECT 1"))
-        
+
         return {
             "message": "Database connection successfull",
             "status": "connected"
@@ -26,3 +27,14 @@ def database_test(db : Session = Depends(get_db)):
             "message": "Database connection failed",
             "error": str(e)
         }
+
+
+@router.post("/upload")
+async def upload_invoice(file: UploadFile = File(...)):
+    result = await save_invoice_file(file)
+
+    return {
+        "message": "Invoice uploaded successfully",
+        "status": "success",
+        "invoice": result,
+    }
